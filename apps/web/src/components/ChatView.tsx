@@ -4321,6 +4321,7 @@ export default function ChatView(props: ChatViewProps) {
             data-chat-header
             className={cn(
               headerOverlap > 0 ? "z-10 chat-header-fade" : "bg-background",
+              isDraftHeroState && "[--toolbar-background:var(--background)]",
               "relative [[data-panel-animations=true]_&]:motion-safe:transition-[padding-left] [[data-panel-animations=true]_&]:motion-safe:duration-(--panel-animation-duration) [[data-panel-animations=true]_&]:motion-safe:ease-out",
               isElectron
                 ? cn(

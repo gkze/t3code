@@ -172,6 +172,15 @@ describe("resolveIdleCompaction", () => {
   });
 });
 
+describe("ClientSettings chat width", () => {
+  it("uses wide for an unset width and respects saved choices", () => {
+    expect(decodeClientSettings({}).chatWidth).toBe("wide");
+    for (const chatWidth of ["comfortable", "wide", "full"]) {
+      expect(decodeClientSettings({ chatWidth }).chatWidth).toBe(chatWidth);
+    }
+  });
+});
+
 describe("ClientSettings quit confirmation", () => {
   it.each([
     [true, "hold"],
