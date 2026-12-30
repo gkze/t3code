@@ -2138,6 +2138,21 @@ export default function ChatView(props: ChatViewProps) {
     ? activeProviderStatus
     : null;
   const hasTimelineTopBanner = Boolean(timelineThreadError) || visibleProviderStatus !== null;
+  // The overlay belongs to the scrolling viewport only. Keep the canvas, composer
+  // and details rail in their normal positions below the header.
+  const [headerHeight, setHeaderHeight] = useState(0);
+  const attachChatHeader = useStableCallback((header: HTMLElement | null) => {
+    threadPanelPopoverAnchorRef.current = header;
+    if (!header) return;
+    const measure = () => setHeaderHeight(header.offsetHeight);
+    measure();
+    const stop = observeResize(header, measure);
+    return () => {
+      stop();
+      threadPanelPopoverAnchorRef.current = null;
+    };
+  });
+  const headerOverlap = embedded || hasTimelineTopBanner || isDraftHeroState ? 0 : headerHeight;
   const activeProjectCwd = activeProject?.workspaceRoot ?? null;
   const activeThreadWorktreePath = activeThread?.worktreePath ?? null;
   const activeWorkspaceRoot = activeThreadWorktreePath ?? activeProjectCwd ?? undefined;
@@ -2612,6 +2627,7 @@ export default function ChatView(props: ChatViewProps) {
     legendListRef,
     loadOldestHistory: serverThreadHistory.hasMoreHistory ? loadOldestTimelineHistory : undefined,
     composerTimelineInset,
+    headerOverlap,
     routeThreadKey,
     activeThreadKey,
     isServerThread,
@@ -4235,10 +4251,11 @@ export default function ChatView(props: ChatViewProps) {
       >
         {embedded ? null : (
           <header
-            ref={threadPanelPopoverAnchorRef}
+            ref={attachChatHeader}
             data-chat-header
             className={cn(
-              "relative bg-background [[data-panel-animations=true]_&]:motion-safe:transition-[padding-left] [[data-panel-animations=true]_&]:motion-safe:duration-(--panel-animation-duration) [[data-panel-animations=true]_&]:motion-safe:ease-out",
+              headerOverlap > 0 ? "z-10 chat-header-fade" : "bg-background",
+              "relative [[data-panel-animations=true]_&]:motion-safe:transition-[padding-left] [[data-panel-animations=true]_&]:motion-safe:duration-(--panel-animation-duration) [[data-panel-animations=true]_&]:motion-safe:ease-out",
               isElectron
                 ? cn(
                     "drag-region flex h-[var(--workspace-topbar-height)] min-h-[var(--workspace-topbar-height)] shrink-0 items-center px-3 sm:px-5",
@@ -4450,6 +4467,7 @@ export default function ChatView(props: ChatViewProps) {
                   hideEmptyPlaceholder={isDraftHeroState || threadDetailLoading}
                   emptyPlaceholderInset={composerReservedHeight}
                   topFadeEnabled={!hasTimelineTopBanner}
+                  headerOverlap={headerOverlap}
                   {...(threadHistoryControls === undefined
                     ? {}
                     : { historyControls: threadHistoryControls })}
