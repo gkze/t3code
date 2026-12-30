@@ -2949,18 +2949,15 @@ export function resolveDesktopWebAssetBrand(version: string): WebAssetBrand {
 }
 
 export function resolveDesktopBuildIconAssets(version: string): DesktopBuildIconAssets {
-  if (resolveDesktopUpdateChannel(version) === "nightly") {
-    return {
-      macIconPng: BRAND_ASSET_PATHS.nightlyMacIconPng,
-      linuxIconPng: BRAND_ASSET_PATHS.nightlyLinuxIconPng,
-      windowsIconIco: BRAND_ASSET_PATHS.nightlyWindowsIconIco,
-    };
-  }
-
+  const nightly = resolveDesktopUpdateChannel(version) === "nightly";
   return {
-    macIconPng: BRAND_ASSET_PATHS.productionMacIconPng,
-    linuxIconPng: BRAND_ASSET_PATHS.productionLinuxIconPng,
-    windowsIconIco: BRAND_ASSET_PATHS.productionWindowsIconIco,
+    macIconPng: BRAND_ASSET_PATHS.nightlyMacIconPng,
+    linuxIconPng: nightly
+      ? BRAND_ASSET_PATHS.nightlyLinuxIconPng
+      : BRAND_ASSET_PATHS.productionLinuxIconPng,
+    windowsIconIco: nightly
+      ? BRAND_ASSET_PATHS.nightlyWindowsIconIco
+      : BRAND_ASSET_PATHS.productionWindowsIconIco,
   };
 }
 
@@ -3076,8 +3073,7 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
         {
           from: path.join(
             repoRoot,
-            "assets",
-            updateChannel === "nightly" ? "nightly" : "prod",
+            path.dirname(resolveDesktopBuildIconAssets(version).macIconPng),
             "Assets.car",
           ),
           to: "Assets.car",
