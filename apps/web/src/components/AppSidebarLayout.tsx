@@ -1,4 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
+import { MACOS_TITLEBAR_HEIGHT } from "@t3tools/shared/macosTitlebar";
 import { useGT } from "gt-react";
 import * as Schema from "effect/Schema";
 import {
@@ -477,6 +478,7 @@ export function AppSidebarLayout({
   const sidebarProviderStyle = {
     "--sidebar-width": `${clampThreadSidebarWidth(sidebarWidth, sidebarMinimumWidth, sidebarMaximumWidth)}px`,
     "--panel-animation-duration": `${panelAnimationDurationMs}ms`,
+    ...(isMacosDesktop ? { "--workspace-topbar-height": `${MACOS_TITLEBAR_HEIGHT}px` } : {}),
     ...windowControlsInsetStyle,
   } as CSSProperties;
   const threadsLabel = gt`Threads`;
