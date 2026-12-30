@@ -1323,10 +1323,26 @@ export default function ChatView(props: ChatViewProps) {
     ? withoutConversationSurfaces(storedRightPanelState)
     : storedRightPanelState;
   const shouldUsePlanSidebarSheet = prefersPlanSidebarSheet && rightPanelState.maximized !== true;
-  const activeRightPanelSurface = rightPanelState.isOpen
-    ? (rightPanelState.surfaces.find((surface) => surface.id === rightPanelState.activeSurfaceId) ??
-      null)
-    : null;
+  // Keep the real surface selected in the store so restoring the split recovers it.
+  // This tab is local to the maximized view, never a second thread or a persisted surface.
+  const [conversationTab, setConversationTab] = useState<{
+    thread: string | null;
+    surface: string | null;
+  } | null>(null);
+  const viewingConversation =
+    !embedded &&
+    rightPanelState.isOpen &&
+    rightPanelState.maximized === true &&
+    conversationTab !== null &&
+    conversationTab.thread === activeThreadKey &&
+    conversationTab.surface === rightPanelState.activeSurfaceId;
+  if (conversationTab && !viewingConversation) setConversationTab(null);
+  const activeRightPanelSurface =
+    rightPanelState.isOpen && !viewingConversation
+      ? (rightPanelState.surfaces.find(
+          (surface) => surface.id === rightPanelState.activeSurfaceId,
+        ) ?? null)
+      : null;
   const diffOpen = activeRightPanelSurface?.kind === "diff";
   const activePreviewMiniPlayer = usePreviewMiniPlayerStore((state) =>
     selectThreadPreviewMiniPlayer(state.byThreadKey, activeThreadRef),
@@ -3425,6 +3441,7 @@ export default function ChatView(props: ChatViewProps) {
   const rightPanelTabsRef = useRef<RightPanelTabsHandle>(null);
   const turnNavigationRef = useRef<TimelineTurnNavigation>(null);
   const closeActiveRightPanelSurfaceStable = useStableCallback(() => {
+    if (viewingConversation) return;
     if (rightPanelTabsRef.current?.closeSelectedTabs()) return;
     if (activeRightPanelSurface) closeRightPanelSurface(activeRightPanelSurface);
   });
@@ -4120,7 +4137,7 @@ export default function ChatView(props: ChatViewProps) {
       threadRef={activeThreadRef}
       serverThreadRef={routeKind === "server" ? routeThreadRef : null}
       environmentId={activeThread.environmentId}
-      visible={rightPanelOpen}
+      visible={rightPanelOpen && !viewingConversation}
       composerDraftTarget={composerDraftTarget}
       keybindings={keybindings}
       previewScripts={activeProject ? activeProjectScripts : undefined}
@@ -4237,16 +4254,22 @@ export default function ChatView(props: ChatViewProps) {
       <div
         className={cn(
           "flex min-h-0 min-w-0 flex-col overflow-x-hidden",
-          rightPanelMaximized ? "w-0 flex-none" : "flex-1",
+          rightPanelMaximized
+            ? "absolute inset-x-0 bottom-0 top-[var(--workspace-topbar-height)] bg-background"
+            : "flex-1",
+          rightPanelMaximized && (viewingConversation ? "z-10" : "invisible"),
         )}
-        data-chat-column-maximized-away={rightPanelMaximized ? "true" : "false"}
+        data-chat-column-maximized-away={
+          rightPanelMaximized && !viewingConversation ? "true" : "false"
+        }
         data-chat-column
         style={
           {
-            "--chat-header-height": embedded ? "0px" : "var(--workspace-topbar-height)",
+            "--chat-header-height":
+              embedded || rightPanelMaximized ? "0px" : "var(--workspace-topbar-height)",
           } as CSSProperties
         }
-        inert={rightPanelMaximized}
+        inert={rightPanelMaximized && !viewingConversation}
         onMouseUp={preventMiddleClickPasteOutsideEditable}
       >
         {embedded ? null : (
@@ -4265,6 +4288,7 @@ export default function ChatView(props: ChatViewProps) {
                   )
                 : "flex h-[var(--workspace-topbar-height)] min-h-[var(--workspace-topbar-height)] shrink-0 items-center pl-(--workspace-gutter-start) pr-(--workspace-gutter-end)",
               COLLAPSED_SIDEBAR_TITLEBAR_INSET_CLASS,
+              rightPanelMaximized && "hidden",
             )}
           >
             {isElectron && rightPanelControlsAtRoot ? (
@@ -5005,7 +5029,19 @@ export default function ChatView(props: ChatViewProps) {
           activeSurfaceId={renderedRightPanelSurface?.id ?? null}
           pendingSurfaceIds={pendingFileSurfaceIds}
           terminalLabelsById={activeTerminalLabelsById}
-          onActivate={activateRightPanelSurfaceStable}
+          conversationTab={{
+            title: activeThread.title,
+            active: viewingConversation,
+            onActivate: () =>
+              setConversationTab({
+                thread: activeThreadKey,
+                surface: rightPanelState.activeSurfaceId,
+              }),
+          }}
+          onActivate={(surface) => {
+            setConversationTab(null);
+            activateRightPanelSurfaceStable(surface);
+          }}
           onKeepFile={keepFileSurfaceStable}
           onCloseSurface={closeRightPanelSurfaceStable}
           onCloseSelectedSurfaces={closeSelectedRightPanelSurfaces}

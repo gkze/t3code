@@ -385,3 +385,39 @@ it("reorders the tab when the final move already reports the button released", a
   await pointer("pointerup", end, 0);
   expect(onMoveSurfaces).toHaveBeenCalledExactlyOnceWith([DIFF_SURFACE.id], BROWSER_SURFACE.id);
 });
+
+describe("maximized conversation tab", () => {
+  it("keeps the panel mounted and lets the existing tab take focus again", async () => {
+    const onActivate = vi.fn();
+    const selectChat = vi.fn();
+    const view = (maximized: boolean, active: boolean) =>
+      panel(DIFF_SURFACE, [DIFF_SURFACE], {
+        maximized,
+        onActivate,
+        conversationTab: { title: "My session", active, onActivate: selectChat },
+      });
+    await using screen = await render(view(false, false));
+    const chat = screen.getByRole("button", { name: "My session" });
+    expect(chat.query()).toBeNull();
+    const content = screen.getByTestId("surface-content").element();
+    await screen.rerender(view(true, false));
+    const tabs = screen.container.querySelectorAll("[data-active-tab]");
+    expect(tabs).toHaveLength(2);
+    for (const tab of tabs) {
+      expect(getComputedStyle(tab).height).toBe("28px");
+      expect(getComputedStyle(tab).fontSize).toBe("14px");
+    }
+    await chat.click();
+    expect(selectChat).toHaveBeenCalledOnce();
+    await screen.rerender(view(true, true));
+    expect(chat.element().getAttribute("aria-pressed")).toBe("true");
+    expect(content.closest("[inert]")).not.toBeNull();
+    expect(screen.container.querySelectorAll('[data-active-tab="true"]')).toHaveLength(1);
+    screen.container.querySelector<HTMLElement>('[data-active-tab="false"]')!.click();
+    expect(onActivate).toHaveBeenCalledWith(DIFF_SURFACE);
+    await screen.rerender(view(false, false));
+    expect(chat.query()).toBeNull();
+    expect(screen.getByTestId("surface-content").element()).toBe(content);
+    expect(content.closest("[inert]")).toBeNull();
+  });
+});
