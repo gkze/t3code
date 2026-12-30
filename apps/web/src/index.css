@@ -1611,6 +1611,69 @@ html[data-theme-id]:not([data-theme-id=""]) {
   --terminal-selection-background: var(--app-theme-terminal-selection-background);
 }
 
+/* Pair the same swatches in Latte and Frappé. Leave the neutral reading surfaces alone. */
+html:root[data-theme-id="catppuccin"] {
+  --ctp-mauve: light-dark(#8839ef, #ca9ee6);
+  --ctp-teal: light-dark(#179299, #81c8be);
+  --ctp-peach: light-dark(#fe640b, #ef9f76);
+  --primary: var(--app-theme-accent);
+  --primary-foreground: var(--app-theme-accent-foreground);
+  --info: var(--app-theme-update);
+  --success: light-dark(#40a02b, #a6d189);
+  --guest: var(--ctp-mauve);
+  /* Darken small text on Latte without changing the underlying status swatches. */
+  --info-foreground: light-dark(
+    color-mix(in srgb, var(--info) 78%, var(--foreground)),
+    var(--info)
+  );
+  --success-foreground: light-dark(
+    color-mix(in srgb, var(--success) 41%, var(--foreground)),
+    var(--success)
+  );
+  --warning-foreground: light-dark(
+    color-mix(in srgb, var(--ctp-peach) 38%, var(--foreground)),
+    var(--warning)
+  );
+  --guest-foreground: var(--ctp-mauve);
+  --message-surface: color-mix(in srgb, var(--info) 11%, var(--background));
+  --error-surface: color-mix(in srgb, var(--error) 10%, var(--background));
+  --warning-surface: color-mix(in srgb, var(--warning) 10%, var(--background));
+
+  &,
+  & [data-app-sidebar] {
+    --sidebar-row-active: color-mix(in srgb, var(--info) 13%, var(--app-theme-sidebar));
+    --sidebar-row-selected: color-mix(in srgb, var(--info) 19%, var(--app-theme-sidebar));
+  }
+
+  &:not([data-diff-color-scheme="blue-orange"]) {
+    --diff-addition-foreground: var(--success-foreground);
+    --diff-deletion-foreground: var(--error-foreground);
+  }
+
+  & [data-chat-provider-model-picker-label] {
+    color: light-dark(color-mix(in srgb, var(--ctp-teal) 50%, var(--foreground)), var(--ctp-teal));
+  }
+
+  & [data-right-panel-tabbar] [data-active-tab="true"],
+  & [data-panel-layout-controls] [aria-pressed="true"],
+  & [data-workspace-titlebar-controls] [aria-pressed="true"] {
+    --control-icon-color: currentColor;
+    color: color-mix(
+      in srgb,
+      var(--info-foreground) 45%,
+      light-dark(var(--toolbar-foreground), var(--muted-foreground))
+    );
+    background-color: color-mix(in srgb, var(--info) 7%, var(--background));
+  }
+
+  & .chat-markdown :not(pre) > code:not(.chat-markdown-codeblock *) {
+    color: light-dark(
+      color-mix(in srgb, var(--ctp-peach) 35%, var(--foreground)),
+      var(--ctp-peach)
+    );
+  }
+}
+
 /* Theme-token dependency probes are restored synchronously, before paint. Keep
    transitions from observing the temporary sentinel color in between. */
 html[data-theme-token-probe],
