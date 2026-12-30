@@ -53,6 +53,7 @@ export function ThreadDetailsCard({
   threadRef,
   anchor,
   handle,
+  forcePopover = false,
   contentKey,
   onContextMenu,
   children,
@@ -60,6 +61,8 @@ export function ThreadDetailsCard({
   threadRef: ScopedThreadRef;
   anchor: RefObject<Element | null>;
   handle: ReturnType<typeof PopoverCreateHandle>;
+  /** Forces popover presentation when the chat canvas is hidden behind a maximized panel tab. */
+  forcePopover?: boolean;
   /** Changes when the set of rendered items changes, so cached heights are measured again. */
   contentKey: string;
   onContextMenu?: MouseEventHandler<HTMLDivElement>;
@@ -70,7 +73,7 @@ export function ThreadDetailsCard({
   const detailsArea = workspaceAreaProps("details", 3, gt`Thread details`);
   const canvas = useChatCanvas();
   const preferredPlacement = canvas?.preferredDetailsCard ?? null;
-  const placement = canvas?.detailsCardPlacement ?? null;
+  const placement = forcePopover ? null : (canvas?.detailsCardPlacement ?? null);
   const mode = placement ? "inline" : "popover";
   const topInset = canvas?.detailsCardTopInset ?? 0;
   const inlineOpen = useRightPanelStore((state) =>

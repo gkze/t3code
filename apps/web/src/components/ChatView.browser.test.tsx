@@ -2116,3 +2116,66 @@ it("keeps an unused side chat with an unsent draft when closing its tab", async 
     expect(dispatchedCommands().map((command) => command.type)).toContain("thread.delete"),
   );
 });
+
+it("keeps thread details toggleable and properly anchored across maximized tabs", async () => {
+  const thread = {
+    ...threadWithHistory("thread-maximized-details", 1),
+    title: "Maximized session",
+  };
+  const sideChat = {
+    ...threadWithHistory("thread-maximized-details-side", 1),
+    title: "Maximized side chat",
+    sideChatOf: thread.id,
+  };
+  const threadRef = scopeThreadRef(ENVIRONMENT_ID, thread.id);
+  using _environment = installFakeEnvironment([thread, sideChat], {
+    acceptCommands: true,
+    providers: [CLAUDE_PROVIDER],
+  });
+  // Wide enough for inline details on the main tab, so non-conversation tabs must force popover mode.
+  await page.viewport(1400, 900);
+  await using _app = await openApp(`/${ENVIRONMENT_ID}/${thread.id}`, () => {
+    useRightPanelStore.getState().openThread(threadRef, sideChat.id);
+    useRightPanelStore.getState().setMaximized(threadRef, true);
+  });
+  await expect.element(page.getByText(`Answer 0 for ${sideChat.id}.`)).toBeVisible();
+
+  const toggleDetails = page.getByRole("button", { name: "Toggle thread details panel" });
+  await expect.element(toggleDetails).toBeVisible();
+  await toggleDetails.click();
+
+  await vi.waitFor(() => {
+    expect(document.querySelector('[data-thread-details-panel="popover"]')).not.toBeNull();
+  });
+  const panelTabCard = document.querySelector<HTMLElement>(
+    '[data-thread-details-panel="popover"]',
+  )!;
+  const positioner = panelTabCard.closest<HTMLElement>('[data-slot="popover-positioner"]')!;
+  const panelTabRect = panelTabCard.getBoundingClientRect();
+  const anchorEl = document.querySelector<HTMLElement>("[data-maximized-thread-details-anchor]")!;
+  expect(anchorEl.closest("[data-chat-column]")).toBeNull();
+  // Anchored below the maximized tab bar on the right, not collapsed to (0, 0) from the hidden header.
+  expect(panelTabRect.top).toBeGreaterThanOrEqual(32);
+  expect(panelTabRect.right).toBeGreaterThan(1000);
+  // Popover must actually be painted and hit-testable (not hidden via data-anchor-hidden / opacity: 0).
+  expect(positioner.hasAttribute("data-anchor-hidden")).toBe(false);
+  expect(getComputedStyle(positioner).opacity).toBe("1");
+  expect(getComputedStyle(positioner).pointerEvents).not.toBe("none");
+  const hit = document.elementFromPoint(
+    panelTabRect.left + panelTabRect.width / 2,
+    panelTabRect.top + 24,
+  );
+  expect(hit && panelTabCard.contains(hit)).toBe(true);
+  await expect.element(page.getByText("Local checkout", { exact: true })).toBeVisible();
+
+  await toggleDetails.click();
+  await vi.waitFor(() => {
+    expect(document.querySelector('[data-thread-details-panel="popover"]')).toBeNull();
+  });
+
+  // On the main session tab, the toggle stays visible and opens Thread details as well.
+  await page.getByRole("button", { name: "Maximized session", exact: true }).click();
+  await expect.element(toggleDetails).toBeVisible();
+  await toggleDetails.click();
+  await expect.element(page.getByText("Local checkout", { exact: true })).toBeVisible();
+});
