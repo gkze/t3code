@@ -2972,12 +2972,21 @@ code {
 
 @layer components {
   .chat-composer-lane {
+    /* Preserve both slider endpoints while letting a little more of the timeline through. */
+    --composer-glass-opacity: calc(
+      var(--glass-opacity) -
+        min(6%, (100% - var(--glass-opacity)) / 2, (var(--glass-opacity) - 40%) / 2)
+    );
     padding-inline-start: calc(
       env(safe-area-inset-left) + 0.75rem + var(--chat-lane-inset-start, 0px)
     );
     padding-inline-end: calc(
       env(safe-area-inset-right) + 0.75rem + var(--chat-lane-inset-end, 0px)
     );
+  }
+  .chat-composer-lane [data-slot="composer-shell"] {
+    --glass-opacity: var(--composer-glass-opacity);
+    --glass-blur: 9px;
   }
   [data-chat-canvas] .messages-timeline-scroll {
     padding-inline-start: calc(
