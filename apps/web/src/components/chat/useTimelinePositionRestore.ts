@@ -84,6 +84,7 @@ export function resolveTimelineOpeningTarget(
   rows: ReadonlyArray<MessagesTimelineRow>,
   position: RememberedTimelinePosition | undefined,
   anchorLastUserMessage: boolean,
+  headerOverlap = 0,
 ): { readonly index: number; readonly rowId: string; readonly offsetWithinRow: number } | null {
   if (position?.atEnd === false) {
     return {
@@ -94,7 +95,9 @@ export function resolveTimelineOpeningTarget(
   }
   const index = anchorLastUserMessage ? lastUserMessageRowIndex(rows) : -1;
   const row = rows[index];
-  return row ? { index, rowId: row.id, offsetWithinRow: -CHAT_LIST_ANCHOR_OFFSET } : null;
+  return row
+    ? { index, rowId: row.id, offsetWithinRow: -CHAT_LIST_ANCHOR_OFFSET - headerOverlap }
+    : null;
 }
 
 /**
@@ -110,6 +113,7 @@ export function startTimelinePositionRestore({
   listOpenedOn,
   rememberedPosition: position,
   anchorLastUserMessage,
+  headerOverlap,
   citationPending,
   releaseForFind,
   onLeftEnd,
@@ -128,6 +132,7 @@ export function startTimelinePositionRestore({
    * that grows later (an image loading, a stream) must not carry it off the top.
    */
   readonly anchorLastUserMessage: boolean;
+  readonly headerOverlap?: number;
   readonly onLeftEnd: () => void;
   /** The user message landed; holdTimelineRowTarget keeps it there. */
   readonly onAnchored: (target: TimelineRowTarget) => void;
@@ -149,7 +154,7 @@ export function startTimelinePositionRestore({
   }
   let cancelled = false;
   const rows = list.getState().data as ReadonlyArray<MessagesTimelineRow>;
-  const target = resolveTimelineOpeningTarget(rows, position, anchorLastUserMessage);
+  const target = resolveTimelineOpeningTarget(rows, position, anchorLastUserMessage, headerOverlap);
   const anchorsUserMessage = target !== null && position?.atEnd !== false;
   const index = target?.index ?? -1;
   // Reading history or finding: follow lets go before the restore claims the viewport.
