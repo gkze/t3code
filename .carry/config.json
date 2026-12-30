@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "upstream": {
+    "url": "https://github.com/gkze/t3code.git",
+    "branch": "nightly/20261230.7005"
+  },
+  "fork": {
+    "remote": "origin",
+    "branch": "carry/published"
+  },
+  "patches": [
+    {
+      "id": "macos-toolbar",
+      "branch": "carry/patches/macos-toolbar",
+      "description": "Align macOS traffic lights and workspace controls."
+    },
+    {
+      "id": "header-fade",
+      "branch": "carry/patches/header-fade",
+      "description": "Scroll the timeline under the conversation title bar."
+    },
+    {
+      "id": "session-tab",
+      "branch": "carry/patches/session-tab",
+      "description": "Keep the session in the maximized workspace."
+    },
+    {
+      "id": "catppuccin",
+      "branch": "carry/patches/catppuccin",
+      "description": "Pair Catppuccin Latte and Frappé in the theme picker."
+    },
+    {
+      "id": "session-layout",
+      "branch": "carry/patches/session-layout",
+      "requires": ["header-fade"],
+      "description": "Use Wide by default and match the new thread header to its canvas."
+    },
+    {
+      "id": "macos-icon",
+      "branch": "carry/patches/macos-icon",
+      "description": "Use the Nightly app icon for local and packaged macOS builds."
+    }
+  ],
+  "verify": [
+    ["git", "diff", "--check", "1017fcf747f99ef8a5840b992bf2e4a7181bd5ce", "HEAD"],
+    [
+      "node",
+      "--input-type=module",
+      "-e",
+      "import assert from 'node:assert/strict'; import {macosButtonPosition, MACOS_TITLEBAR_HEIGHT} from './packages/shared/src/macosTitlebar.ts'; import {CATPPUCCIN_THEME as theme} from './packages/shared/src/themePalettes.ts'; assert.deepEqual(macosButtonPosition(1),{x:16,y:16}); for(const z of [0.8,1,1.25,1.5]) assert.equal(macosButtonPosition(z).y+7, Math.round(MACOS_TITLEBAR_HEIGHT*z/2)); assert.equal(theme.colors.canvas,'#eff1f5'); assert.equal(theme.variants.dark.canvas,'#303446');"
+    ]
+  ]
+}

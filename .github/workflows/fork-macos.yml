@@ -1,0 +1,87 @@
+name: Fork macOS Nightly
+on:
+  push:
+    branches: [carry/control]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fork-macos
+  cancel-in-progress: true
+
+jobs:
+  desktop:
+    if: github.ref == 'refs/heads/carry/control'
+    runs-on: macos-latest
+    timeout-minutes: 50
+    env:
+      T3CODE_DESKTOP_SIGNED: "false"
+      T3CODE_TELEMETRY_ENABLED: "false"
+      CARGO_BUILD_JOBS: "3"
+      RAYON_NUM_THREADS: "3"
+      GOMAXPROCS: "3"
+    steps:
+      - name: Check out the integrated patch stack
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: carry/published
+          fetch-depth: 32
+          persist-credentials: false
+
+      - name: Check out the workflow's Carry checks
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          path: .fork-ci
+          sparse-checkout: .carry
+          persist-credentials: false
+
+      - name: Check the runner and Xcode SDK
+        run: |
+          sw_vers
+          test "$(uname -m)" = arm64
+          xcodebuild -version
+          python3 .fork-ci/.carry/check_macos_sdk.py --host
+          echo "Building $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: voidzero-dev/setup-vp@250f29ce396baf5e8f24498e17c0dfdebabc26eb # v1.15.0
+        with:
+          node-version-file: package.json
+          cache: false
+          run-install: false
+
+      - name: Verify patch base, toolbar geometry and theme
+        run: |
+          node --input-type=module <<'JS'
+          import { execFileSync } from "node:child_process";
+          import { readFileSync } from "node:fs";
+          const { verify } = JSON.parse(readFileSync(".fork-ci/.carry/config.json", "utf8"));
+          for (const [cmd, ...args] of verify) execFileSync(cmd, args, { stdio: "inherit" });
+          JS
+
+      - name: Install desktop dependencies
+        run: >-
+          vp install --frozen-lockfile --filter=@t3tools/desktop...
+          --filter=t3... --filter=@t3tools/scripts... --filter=@t3tools/web...
+
+      - name: Package the arm64 Nightly app
+        run: |
+          unset GITHUB_REPOSITORY T3CODE_DESKTOP_UPDATE_REPOSITORY
+          node scripts/build-desktop-artifact.ts --platform mac --arch arm64 --target dir \
+            --build-version 0.1.19-nightly.20261230.7005 --output-dir "$RUNNER_TEMP/desktop"
+
+      - name: Verify both linked SDKs and launch the packaged app
+        run: |
+          app="$RUNNER_TEMP/desktop/mac-arm64/T3 Code (Nightly).app"
+          python3 .fork-ci/.carry/check_macos_sdk.py "$app"
+          node scripts/smoke-desktop-app.ts --executable "$app/Contents/MacOS/T3 Code (Nightly)"
+          ditto -c -k --sequesterRsrc --keepParent "$app" "$RUNNER_TEMP/T3-Nightly-arm64.zip"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: T3-Nightly-arm64
+          path: ${{ runner.temp }}/T3-Nightly-arm64.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
