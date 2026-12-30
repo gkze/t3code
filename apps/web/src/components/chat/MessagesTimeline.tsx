@@ -390,6 +390,7 @@ interface MessagesTimelineProps {
   /** Composer space to center the empty state against; held steady through collapse. */
   emptyPlaceholderInset: number;
   topFadeEnabled?: boolean;
+  headerOverlap?: number;
   historyControls?: MessagesTimelineHistoryControls | undefined;
   findExpanded?: boolean;
   findQuery?: string;
@@ -507,6 +508,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
   hideEmptyPlaceholder = false,
   emptyPlaceholderInset,
   topFadeEnabled = false,
+  headerOverlap = 0,
   historyControls,
 }: MessagesTimelineProps) {
   const m = useMessages();
@@ -835,11 +837,11 @@ const ConversationTimeline = memo(function ConversationTimeline({
         void listRef.current?.scrollToIndex({
           index,
           animated: !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-          viewOffset: TIMELINE_MINIMAP_TARGET_OFFSET,
+          viewOffset: headerOverlap + TIMELINE_MINIMAP_TARGET_OFFSET,
         });
         return true;
       }),
-    [rows, routeThreadKey, listRef],
+    [rows, routeThreadKey, listRef, headerOverlap],
   );
   // Read aloud reads only finished replies, as the reply's own button does.
   const readableText = (messageId: string) => {
@@ -962,6 +964,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
       listOpenedOn,
       rememberedPosition,
       anchorLastUserMessage,
+      headerOverlap,
       citationPending: citationRequest !== null,
       releaseForFind: findOpenAtOpening,
       onLeftEnd: reportLeftEnd,
@@ -974,6 +977,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
     attachedViewport,
     citationRequest,
     findOpenAtOpening,
+    headerOverlap,
     listIdentityKey,
     listOpenedOn,
     listRef,
@@ -1081,7 +1085,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
     rows,
     anchorIsFollowUp ? null : anchorMessageId,
     (row) => (row.kind === "message" && row.message.role === "user" ? row.message.id : null),
-    { anchorOffset: CHAT_TIMELINE_ANCHOR_OFFSET },
+    { anchorOffset: headerOverlap + CHAT_TIMELINE_ANCHOR_OFFSET },
   );
   const anchoredEndSpace = anchoredEndSpaceConfig
     ? {
@@ -1138,7 +1142,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
     visibleMinimapStrips.current = stripsInView;
     // Ignore rows ending within the offset minimap navigation leaves above its target, or
     // Next turn keeps retargeting the same row. 1px absorbs device-pixel scroll rounding.
-    const currentInset = TIMELINE_MINIMAP_TARGET_OFFSET + 1;
+    const currentInset = headerOverlap + TIMELINE_MINIMAP_TARGET_OFFSET + 1;
     const currentRange = resolveTimelineMinimapVisibleRange({
       ...state,
       scroll: scroll + currentInset,
@@ -1676,6 +1680,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
     );
   const listHeader = (
     <>
+      {headerOverlap > 0 ? <div aria-hidden style={{ height: headerOverlap }} /> : null}
       {parentThreadLink === null ? listHeaderLeadingContent : null}
       {historyControls ? <TimelineHistoryControl {...historyControls} /> : null}
       {parentThreadLink !== null ? listHeaderLeadingContent : null}
@@ -2014,9 +2019,14 @@ const ConversationTimeline = memo(function ConversationTimeline({
                 data-workspace-focus-default
                 // LegendList defaults this to true and writes inline overflowX: "auto", overriding overflow-x-hidden.
                 showsHorizontalScrollIndicator={false}
+                style={
+                  headerOverlap > 0
+                    ? { top: -headerOverlap, height: `calc(100% + ${headerOverlap}px)` }
+                    : {}
+                }
                 className={cn(
-                  "messages-timeline-scroll scrollbar-gutter-both h-full min-h-0 overflow-x-hidden overscroll-y-contain [overflow-anchor:none]",
-                  topFadeEnabled && "topbar-scroll-fade",
+                  "messages-timeline-scroll relative scrollbar-gutter-both h-full min-h-0 overflow-x-hidden overscroll-y-contain [overflow-anchor:none]",
+                  topFadeEnabled && !headerOverlap && "topbar-scroll-fade",
                   // Scrolling to an unmeasured row lands a frame late; don't paint the rows it passes.
                   restoringThreadPosition &&
                     anchorLastUserMessage &&
@@ -2043,7 +2053,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
                   void listRef.current?.scrollToIndex({
                     index: item.rowIndex,
                     animated: !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-                    viewOffset: TIMELINE_MINIMAP_TARGET_OFFSET,
+                    viewOffset: headerOverlap + TIMELINE_MINIMAP_TARGET_OFFSET,
                   });
                 }}
               />

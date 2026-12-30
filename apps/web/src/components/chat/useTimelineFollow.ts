@@ -153,6 +153,7 @@ interface TimelineFollowInput {
   readonly legendListRef: RefObject<LegendListRef | null>;
   readonly loadOldestHistory?: ((signal: AbortSignal) => Promise<unknown> | undefined) | undefined;
   readonly composerTimelineInset: number;
+  readonly headerOverlap?: number;
   readonly routeThreadKey: string;
   readonly activeThreadKey: string | null;
   readonly isServerThread: boolean;
@@ -219,6 +220,7 @@ export function useTimelineFollow(input: TimelineFollowInput) {
     legendListRef,
     loadOldestHistory,
     composerTimelineInset,
+    headerOverlap = 0,
     routeThreadKey,
     activeThreadKey,
     isServerThread,
@@ -336,7 +338,7 @@ export function useTimelineFollow(input: TimelineFollowInput) {
   const timelineRealContentOverflowsViewport = () =>
     timelineContentOverflowsViewport(legendListRef.current?.getState(), {
       composerInset: composerTimelineInset,
-      anchorOffset: CHAT_TIMELINE_ANCHOR_OFFSET,
+      anchorOffset: headerOverlap + CHAT_TIMELINE_ANCHOR_OFFSET,
     });
   const pageScrollControllerRef = useRef<ReturnType<typeof createPageScrollController> | null>(
     null,
@@ -520,7 +522,7 @@ export function useTimelineFollow(input: TimelineFollowInput) {
             index: anchorIndex,
             animated: !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
             viewPosition: 0,
-            viewOffset: CHAT_LIST_ANCHOR_OFFSET,
+            viewOffset: headerOverlap + CHAT_LIST_ANCHOR_OFFSET,
           })
           .then(() => {
             releaseHold();

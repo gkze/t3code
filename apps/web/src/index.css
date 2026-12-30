@@ -1692,6 +1692,33 @@ html[data-theme-id] [data-chat-header] {
   color: var(--contrast-toolbar-foreground);
 }
 
+/* Fade the scrolling text into the canvas without dimming the header controls. */
+[data-chat-header].chat-header-fade,
+html[data-theme-id] [data-chat-header].chat-header-fade {
+  background: transparent;
+}
+
+[data-chat-header].chat-header-fade::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--background) 86%, transparent);
+  backdrop-filter: blur(3px);
+  mask-image: linear-gradient(
+    to bottom,
+    black 0%,
+    rgb(0 0 0 / 96%) 16%,
+    rgb(0 0 0 / 84%) 32%,
+    rgb(0 0 0 / 64%) 48%,
+    rgb(0 0 0 / 40%) 64%,
+    rgb(0 0 0 / 16%) 80%,
+    rgb(0 0 0 / 4%) 92%,
+    transparent 100%
+  );
+}
+
 html[data-theme-id] [data-chat-header] [data-slot="button"],
 html[data-theme-id] [data-chat-header] [data-slot="menu-trigger"],
 html[data-theme-id] [data-chat-header] [data-toolbar-control] {
