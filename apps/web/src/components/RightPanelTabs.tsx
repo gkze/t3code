@@ -131,6 +131,7 @@ export interface RightPanelTabsProps {
   ref?: Ref<RightPanelTabsHandle>;
   mode: PreviewPanelMode;
   maximized?: boolean;
+  conversationTab?: { title: string; active: boolean; onActivate: () => void };
   open?: boolean;
   restoreFocusOnUnmount?: (origin: HTMLElement | null) => HTMLElement | null;
   keybindings: ResolvedKeybindingsConfig;
@@ -714,8 +715,8 @@ function PreviewFavicon({ capturedUrl, url }: { capturedUrl: string | null; url:
   return (
     <FaviconImage
       sources={[capturedUrl, publicProviderUrl]}
-      fallback={<Globe2 className="size-3 shrink-0" />}
-      className="size-3 shrink-0 rounded-sm object-contain"
+      fallback={<Globe2 className="size-3.5 shrink-0" />}
+      className="size-3.5 shrink-0 rounded-sm object-contain"
     />
   );
 }
@@ -762,20 +763,20 @@ function SurfaceIcon({
     case "preview":
       return <PreviewFavicon capturedUrl={previewCapturedUrl} url={previewUrl} />;
     case "diff":
-      return <FileDiff className="size-3 shrink-0" />;
+      return <FileDiff className="size-3.5 shrink-0" />;
     case "files":
-      return <Files className="size-3 shrink-0" />;
+      return <Files className="size-3.5 shrink-0" />;
     case "file":
       return (
         <PierreEntryIcon
           pathValue={surface.relativePath}
           kind="file"
           theme={theme}
-          className="size-3"
+          className="size-3.5"
         />
       );
     case "terminal":
-      return <TerminalSquare className="size-3 shrink-0" />;
+      return <TerminalSquare className="size-3.5 shrink-0" />;
     case "pull-request":
       return (
         <PullRequestSurfaceIcon
@@ -785,11 +786,11 @@ function SurfaceIcon({
         />
       );
     case "pull-requests":
-      return <PullRequestGlyph.link className="size-3 shrink-0" />;
+      return <PullRequestGlyph.link className="size-3.5 shrink-0" />;
     case "subagents":
       return (
         <>
-          <Bot className="size-3 shrink-0" />
+          <Bot className="size-3.5 shrink-0" />
           {subagentsStatus ? (
             <span
               className={cn(
@@ -806,16 +807,16 @@ function SurfaceIcon({
     case "thread":
       return <SideChatTabIcon environmentId={environmentId} threadId={surface.threadId} />;
     case "linked-thread":
-      return <MessagesSquare className="size-3 shrink-0" />;
+      return <MessagesSquare className="size-3.5 shrink-0" />;
     case "workflow-run":
-      return <WorkflowIcon className="size-3 shrink-0" />;
+      return <WorkflowIcon className="size-3.5 shrink-0" />;
     case "device":
       return surface.target?.platform === "ios" ? (
-        <AppleIcon className="size-3 shrink-0" />
+        <AppleIcon className="size-3.5 shrink-0" />
       ) : surface.target?.platform === "android" ? (
-        <AndroidIcon className="size-3 shrink-0" />
+        <AndroidIcon className="size-3.5 shrink-0" />
       ) : (
-        <Smartphone className="size-3 shrink-0" />
+        <Smartphone className="size-3.5 shrink-0" />
       );
   }
 }
@@ -861,7 +862,7 @@ function SideChatTabIcon(props: { environmentId: EnvironmentId | null; threadId:
   const Icon = isSubagent ? Bot : MessagesSquare;
   return (
     <>
-      <Icon className="size-3 shrink-0" />
+      <Icon className="size-3.5 shrink-0" />
       {state === null ? null : (
         <span
           className={cn(
@@ -899,13 +900,13 @@ function IssueSurfaceIcon({
           },
         }),
   ).data;
-  if (detail === null) return <CircleDotIcon className="size-3 shrink-0" />;
+  if (detail === null) return <CircleDotIcon className="size-3.5 shrink-0" />;
   const presentation = issueStatePresentation(detail.state);
   return (
     <presentation.Icon
       role="img"
       aria-label={presentation.label}
-      className={cn("size-3 shrink-0", presentation.toneClassName)}
+      className={cn("size-3.5 shrink-0", presentation.toneClassName)}
     />
   );
 }
@@ -963,7 +964,7 @@ function PullRequestSurfaceIcon({
   );
   const status = summary ?? seed ?? null;
   if (status === null) {
-    return <PullRequestGlyph.pullRequest className="size-3 shrink-0 text-muted-foreground" />;
+    return <PullRequestGlyph.pullRequest className="size-3.5 shrink-0 text-muted-foreground" />;
   }
   const presentation = resolvePullRequestState(
     {
@@ -972,7 +973,7 @@ function PullRequestSurfaceIcon({
     },
     m,
   );
-  return <presentation.Icon className={cn("size-3 shrink-0", presentation.toneClassName)} />;
+  return <presentation.Icon className={cn("size-3.5 shrink-0", presentation.toneClassName)} />;
 }
 
 function tabSortingStrategy(selectionStart: number, selectionLength: number): SortingStrategy {
@@ -1148,7 +1149,11 @@ function RightPanelTab(
   const tabActivityState = sideChatState ?? subagentsTabState;
   const content = (
     <>
-      <PanelTabCloseButton label={gt`Close ${{ title }}`} onClick={() => onClose(surface)}>
+      <PanelTabCloseButton
+        size="sm"
+        label={gt`Close ${{ title }}`}
+        onClick={() => onClose(surface)}
+      >
         <SurfaceIcon
           surface={surface}
           previewUrl={props.previewUrl}
@@ -1284,7 +1289,7 @@ function RightPanelTab(
       ref={setNodeRef}
       style={{ transform: translation, transition }}
       className={cn(
-        "cursor-pointer group/tab relative isolate flex h-6 max-w-36 shrink-0 items-center gap-0.5 rounded-md pr-2 pl-1.5 text-xs",
+        "cursor-pointer group/tab relative isolate flex h-7 max-w-40 shrink-0 items-center gap-1 rounded-md pr-2.5 pl-1.5 text-sm",
         props.ownsDesktopTitleBar && "[-webkit-app-region:no-drag]",
         props.active
           ? "bg-accent text-foreground"
@@ -1307,7 +1312,10 @@ function RightPanelTab(
 export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
   const gt = useGT();
   const messages = useMessages();
-  const focusedSurface = props.surfaces.find((surface) => surface.id === props.activeSurfaceId);
+  const conversation = props.maximized ? props.conversationTab : undefined;
+  const focusedSurface = conversation?.active
+    ? undefined
+    : props.surfaces.find((surface) => surface.id === props.activeSurfaceId);
   const ownsDesktopTitleBar = isElectron && props.mode === "inline";
   const browserProfiles = useBrowserDefaults().profiles;
   const { resolvedTheme } = useTheme();
@@ -1770,6 +1778,33 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
         )}
         data-right-panel-tabbar
       >
+        {conversation && (
+          <SharedTooltipTrigger
+            label={conversation.title}
+            render={
+              <button
+                type="button"
+                aria-pressed={conversation.active}
+                data-active-tab={conversation.active}
+                className={cn(
+                  "flex h-7 min-w-8 max-w-40 cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-sm [-webkit-app-region:no-drag]",
+                  conversation.active
+                    ? "bg-accent text-foreground"
+                    : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
+                )}
+                onClick={() => {
+                  clearSelection();
+                  conversation.onActivate();
+                }}
+              >
+                <MessagesSquare aria-hidden className="size-4 shrink-0" />
+                <span dir={textDirection(conversation.title)} className="truncate">
+                  {conversation.title}
+                </span>
+              </button>
+            }
+          />
+        )}
         <div ref={attachTabStrip} className="flex h-full min-w-0 flex-1 items-center gap-1">
           <ScrollArea
             radius="none"
@@ -1816,7 +1851,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
                       key={surface.id}
                       surface={surface}
                       dragDisabled={!props.onMoveSurfaces || renamingDevice === surface.id}
-                      active={surface.id === props.activeSurfaceId}
+                      active={surface.id === focusedSurface?.id}
                       selected={selectedIds.includes(surface.id)}
                       tabListRef={tabListRef}
                       pending={props.pendingSurfaceIds.has(surface.id)}
@@ -2006,7 +2041,11 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
         ) : null}
       </div>
       {/* Positioned for the document panels kept behind the selected tab. */}
-      <div className="relative flex min-h-0 flex-1 flex-col" data-right-panel-surface-content>
+      <div
+        className={cn("relative flex min-h-0 flex-1 flex-col", conversation?.active && "invisible")}
+        inert={conversation?.active === true}
+        data-right-panel-surface-content
+      >
         {props.activeSurfaceId === null ? (
           <RightPanelEmptyState
             open={props.open ?? true}
