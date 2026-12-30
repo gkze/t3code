@@ -28,6 +28,7 @@ import {
   packWindowsServerAsar,
   pruneOnnxBindings,
   renderMacPasskeyEntitlements,
+  resolveDesktopBuildIconAssets,
   resolveMacFileExclusions,
   resolveMacWebAuthnEntitlements,
   resolveMacPasskeySigningConfiguration,
@@ -365,6 +366,27 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
         ),
       ),
     ),
+  );
+
+  it.effect("pairs the Nightly macOS icon and asset catalog on both release channels", () =>
+    Effect.gen(function* () {
+      for (const version of ["0.0.37", "0.0.38-nightly.20261026.3740"]) {
+        const icons = resolveDesktopBuildIconAssets(version);
+        assert.equal(icons.macIconPng, "assets/nightly/nightly-macos-1024.png");
+        const config = yield* createBuildConfig(
+          "mac",
+          "dmg",
+          version,
+          false,
+          false,
+          undefined,
+          undefined,
+        );
+        const mac = config.mac as { extraResources: Array<{ from: string; to: string }> };
+        const catalog = mac.extraResources.find((resource) => resource.to === "Assets.car");
+        assert.isTrue(catalog?.from.endsWith(NodePath.join("assets", "nightly", "Assets.car")));
+      }
+    }),
   );
 
   it.effect("packages every platform with Node inspector flags off and run-as-Node left on", () =>
