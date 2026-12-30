@@ -39,6 +39,11 @@
       "id": "macos-icon",
       "branch": "carry/patches/macos-icon",
       "description": "Use the Nightly app icon for local and packaged macOS builds."
+    },
+    {
+      "id": "composer-glass",
+      "branch": "carry/patches/composer-glass",
+      "description": "Let a little more of the timeline show through the blurred composer."
     }
   ],
   "verify": [
