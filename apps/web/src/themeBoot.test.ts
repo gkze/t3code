@@ -11,6 +11,7 @@ import {
   EMBER_THEME,
   GROVE_THEME,
   IRIS_THEME,
+  CATPPUCCIN_THEME,
   OCEAN_THEME,
   THEME_APPEARANCE_MODE_STORAGE_KEY,
   THEME_FOLLOW_SYSTEM_STORAGE_KEY,
@@ -199,8 +200,30 @@ describe("index.html boot script", () => {
     expect(boot.isDark).toBe(runtimeResolvedAppearance(storage, prefersDark) === "dark");
   });
 
+  it.each([false, true])("follows system appearance with Catppuccin (dark=%s)", (prefersDark) => {
+    const storage = {
+      [THEME_STORAGE_KEY]: CATPPUCCIN_THEME.id,
+      [THEME_APPEARANCE_MODE_STORAGE_KEY]: "system",
+    };
+    const mode = prefersDark ? "dark" : "light";
+    expect(runtimeResolvedAppearance(storage, prefersDark)).toBe(mode);
+    expect(runBootScript({ storage, prefersDark }).bootVariables["--boot-background"]).toBe(
+      prefersDark ? "#303446" : "#eff1f5",
+    );
+    expect(getThemeColorsForMode(CATPPUCCIN_THEME, mode)?.messageAction).toBe(
+      prefersDark ? "#f2d5cf" : "#dc8a78",
+    );
+  });
+
   it("keeps every built-in boot splash in sync with the real palettes", () => {
-    for (const theme of [T3_CHAT_THEME, GROVE_THEME, OCEAN_THEME, EMBER_THEME, IRIS_THEME]) {
+    for (const theme of [
+      T3_CHAT_THEME,
+      GROVE_THEME,
+      OCEAN_THEME,
+      EMBER_THEME,
+      IRIS_THEME,
+      CATPPUCCIN_THEME,
+    ]) {
       expect(theme.appearance).toBe("light");
       for (const mode of ["light", "dark"] as const) {
         const colors = getThemeColorsForMode(theme, mode);
