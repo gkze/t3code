@@ -183,7 +183,7 @@ export function makeQuitShortcutHandler(
     if (holding || notified) release();
 
     generation += 1;
-    if (isDoublePress && previousMode === "double-click") {
+    if (isDoublePress && (previousMode === "double-click" || previousMode === "hold")) {
       quitNow();
       return;
     }
@@ -213,6 +213,11 @@ export function makeQuitShortcutHandler(
           notified = true;
           options.notify({ state: "down", mode: resolvedMode });
           watchdog = setTimeout(release, remainingMs);
+          return;
+        }
+
+        if (isDoublePress) {
+          quitNow();
           return;
         }
 

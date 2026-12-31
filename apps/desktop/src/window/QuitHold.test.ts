@@ -133,7 +133,7 @@ describe("makeQuitShortcutHandler", () => {
     expect(harness.notifications).toEqual([]);
   });
 
-  it("does not quit on a quick second press in hold mode", async () => {
+  it("quits on a quick second press in hold mode", async () => {
     const harness = makeHarness({ mode: "hold" });
     await harness.send(makeInput({}));
     await harness.send(makeInput({ type: "keyUp" }));
@@ -141,7 +141,18 @@ describe("makeQuitShortcutHandler", () => {
     await harness.send(makeInput({}));
     await harness.send(makeInput({ type: "keyUp" }));
 
-    expect(harness.quit).not.toHaveBeenCalled();
+    expect(harness.quit).toHaveBeenCalledTimes(1);
+  });
+
+  it("quits on a quick second press in hold mode when macOS drops the first keyUp", async () => {
+    const harness = makeHarness({ mode: "hold" });
+    await harness.send(makeInput({}));
+    await vi.advanceTimersByTimeAsync(50);
+    harness.releaseUnseen();
+    await vi.advanceTimersByTimeAsync(QUIT_DOUBLE_PRESS_MS - 150);
+    await harness.send(makeInput({}));
+
+    expect(harness.quit).toHaveBeenCalledTimes(1);
   });
 
   it("quits after a full hold when macOS sends no key repeats", async () => {
@@ -164,13 +175,13 @@ describe("makeQuitShortcutHandler", () => {
     expect(harness.quit).toHaveBeenCalledTimes(1);
   });
 
-  it("does not quit after quick presses whose releases macOS drops", async () => {
+  it("does not quit after spaced presses whose releases macOS drops", async () => {
     const harness = makeHarness({ mode: "hold" });
-    for (let press = 0; press < 20; press += 1) {
+    for (let press = 0; press < 10; press += 1) {
       await harness.send(makeInput({}));
       await vi.advanceTimersByTimeAsync(50);
       harness.releaseUnseen();
-      await vi.advanceTimersByTimeAsync(50);
+      await vi.advanceTimersByTimeAsync(QUIT_DOUBLE_PRESS_MS + 50);
     }
     await vi.advanceTimersByTimeAsync(QUIT_HOLD_DURATION_MS * 3);
 
