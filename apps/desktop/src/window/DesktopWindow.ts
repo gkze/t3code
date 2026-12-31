@@ -56,7 +56,7 @@ import * as DesktopRendererHistory from "../telemetry/DesktopRendererHistory.ts"
 import * as WslImagePaste from "./WslImagePaste.ts";
 import { makeAltMenuTap } from "./AltMenuTap.ts";
 import { linuxTrayHostAvailable } from "./LinuxTrayHost.ts";
-import { watchMacKeyHold } from "./MacKeyHold.ts";
+import { warmMacKeyHold, watchMacKeyHold } from "./MacKeyHold.ts";
 import { makeStrayMacMouseMoveCheck } from "./StrayMacMouseMove.ts";
 import { makeQuitShortcutHandler } from "./QuitHold.ts";
 import { copyContextMenuImage } from "./ContextMenuImage.ts";
@@ -1011,6 +1011,9 @@ export const make = Effect.gen(function* () {
       }
     });
 
+    if (environment.platform === "darwin") {
+      warmMacKeyHold();
+    }
     const quitShortcutHandler = makeQuitShortcutHandler({
       platform: environment.platform,
       getMode: () =>
