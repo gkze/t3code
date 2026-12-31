@@ -5,8 +5,8 @@ eight desktop patches. [Open the integrated source](https://github.com/gkze/t3co
 or [run the macOS build](https://github.com/gkze/t3code/actions/workflows/fork-macos.yml).
 
 The default branch, `carry/control`, holds the [stack definition](.carry/config.json)
-and the fork workflow. The [pinned base](https://github.com/gkze/t3code/tree/nightly/20261230.7005)
-is upstream `v0.1.19-nightly.20261230.7005` at `1017fcf747f99ef8a5840b992bf2e4a7181bd5ce`.
+and the fork workflow. The [pinned base](https://github.com/gkze/t3code/tree/nightly/20261231.7085)
+is upstream `v0.1.19-nightly.20261231.7085` at `5a1954c53ddeef6918a20f1e4c3a48522a67157d`.
 The upstream workflows stay on the source branches. Only the fork workflow runs on this branch.
 
 ## Patches in replay order

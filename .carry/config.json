@@ -2,7 +2,7 @@
   "version": 1,
   "upstream": {
     "url": "https://github.com/gkze/t3code.git",
-    "branch": "nightly/20261230.7005"
+    "branch": "nightly/20261231.7085"
   },
   "fork": {
     "remote": "origin",
@@ -52,7 +52,7 @@
     }
   ],
   "verify": [
-    ["git", "diff", "--check", "1017fcf747f99ef8a5840b992bf2e4a7181bd5ce", "HEAD"],
+    ["git", "diff", "--check", "5a1954c53ddeef6918a20f1e4c3a48522a67157d", "HEAD"],
     [
       "node",
       "--input-type=module",

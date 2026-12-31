@@ -69,7 +69,7 @@ jobs:
         run: |
           unset GITHUB_REPOSITORY T3CODE_DESKTOP_UPDATE_REPOSITORY
           node scripts/build-desktop-artifact.ts --platform mac --arch arm64 --target dir \
-            --build-version 0.1.19-nightly.20261230.7005 --output-dir "$RUNNER_TEMP/desktop"
+            --build-version 0.1.19-nightly.20261231.7085 --output-dir "$RUNNER_TEMP/desktop"
 
       - name: Verify both linked SDKs and launch the packaged app
         run: |
