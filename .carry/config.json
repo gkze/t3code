@@ -44,6 +44,11 @@
       "id": "composer-glass",
       "branch": "carry/patches/composer-glass",
       "description": "Let a little more of the timeline show through the blurred composer."
+    },
+    {
+      "id": "macos-quit",
+      "branch": "carry/patches/macos-quit",
+      "description": "Allow hold and double-press Cmd+Q quit on macOS without Input Monitoring."
     }
   ],
   "verify": [

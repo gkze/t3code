@@ -1,7 +1,7 @@
 # T3 Code for macOS
 
 This fork builds [T3 Code Nightly](https://github.com/pingdotgg/t3code) with
-seven desktop patches. [Open the integrated source](https://github.com/gkze/t3code/tree/carry/published)
+eight desktop patches. [Open the integrated source](https://github.com/gkze/t3code/tree/carry/published)
 or [run the macOS build](https://github.com/gkze/t3code/actions/workflows/fork-macos.yml).
 
 The default branch, `carry/control`, holds the [stack definition](.carry/config.json)
@@ -18,6 +18,7 @@ The upstream workflows stay on the source branches. Only the fork workflow runs 
 5. `session-layout` defaults to Wide and matches the new thread header to its canvas.
 6. `macos-icon` uses the Nightly artwork for local and packaged builds.
 7. `composer-glass` softens the composer backdrop while keeping text and controls sharp.
+8. `macos-quit` fixes Cmd+Q hold and double-press quitting on macOS without Input Monitoring.
 
 Edit each patch on its own `carry/patches/<id>` branch. From `carry/control`, run
 `carry plan`, `carry patch check` and `carry refresh --run <unique-name>`.
