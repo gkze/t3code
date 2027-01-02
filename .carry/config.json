@@ -49,6 +49,11 @@
       "id": "macos-quit",
       "branch": "carry/patches/macos-quit",
       "description": "Allow hold and double-press Cmd+Q quit on macOS without Input Monitoring."
+    },
+    {
+      "id": "model-mention-punctuation",
+      "branch": "carry/patches/model-mention-punctuation",
+      "description": "Keep composer model mention chips when followed by separating or closing punctuation."
     }
   ],
   "verify": [
