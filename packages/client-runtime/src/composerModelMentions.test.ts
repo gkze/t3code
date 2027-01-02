@@ -6,6 +6,7 @@ import {
   composerModelMentionSources,
   composerModelMentionsToPlainText,
   formatComposerModelMention,
+  isComposerModelMentionTerminated,
   modelMentionLinkPattern,
   rankComposerModelMentions,
 } from "./composerModelMentions.ts";
@@ -121,6 +122,23 @@ describe("collectComposerModelMentions", () => {
     })();
     expect(mentions.map(({ instanceId, model }) => `${instanceId}/${model}`)).toEqual(expected);
     expect(rescans).toBeLessThanOrEqual(expected.length * 4);
+  });
+
+  it.each([
+    ["Ask model:codex/gpt-6.1 now", true],
+    ["Ask model:codex/gpt-6.1, then more", true],
+    ["Ask model:codex/gpt-6.1,", true],
+    ["(model:codex/gpt-6.1)", true],
+    ["“model:codex/gpt-6.1.”", true],
+    ["Ask model:codex/gpt-6.1. Next", true],
+    ["Ask model:codex/gpt-6.1: next", true],
+    ["Ask model:codex/gpt-6.1", false],
+    ["Ask model:codex/gpt-6.", false],
+    ["Ask model:codex/gpt-6:", false],
+  ])("detects termination in %s", (text, expected) => {
+    const [mention] = collectComposerModelMentions(text);
+    expect(mention).toBeDefined();
+    expect(isComposerModelMentionTerminated(text, mention!.end)).toBe(expected);
   });
 });
 
