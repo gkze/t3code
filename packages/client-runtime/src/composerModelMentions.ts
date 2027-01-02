@@ -121,6 +121,25 @@ export function collectComposerModelMentions(
 }
 
 /**
+ * True once a mention is bounded by whitespace or closing/separating punctuation.
+ * Bare trailing sentence punctuation (`.`, `:`, `;`, `!`, `?`) at end-of-input stays unchipped so
+ * typing `model:codex/gpt-6.` on the way to `model:codex/gpt-6.1` does not prematurely chip `gpt-6`.
+ */
+export function isComposerModelMentionTerminated(text: string, end: number): boolean {
+  let index = end;
+  while (index < text.length) {
+    const char = text[index]!;
+    if (/[\s,"'”’)\]]/u.test(char)) return true;
+    if (SENTENCE_PUNCTUATION.includes(char)) {
+      index += 1;
+      continue;
+    }
+    return false;
+  }
+  return false;
+}
+
+/**
  * The slugs a mention may name, longest first: as written, then without each closing curly quote
  * or `’s` that ends it. Only a catalog can tell `team’s` the model from the possessive of `team`.
  */

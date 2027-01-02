@@ -2,6 +2,7 @@ import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import {
   collectComposerModelMentions,
   composerModelMentionsToPlainText,
+  isComposerModelMentionTerminated,
 } from "@t3tools/client-runtime/composer-model-mentions";
 import { queuedRunEditBlockedReason } from "@t3tools/client-runtime/queued-run-edit";
 import { queuedSkillRestart } from "@t3tools/client-runtime/state/thread-execution";
@@ -173,7 +174,7 @@ function ThreadQueue(props: { readonly target: QueueTarget }) {
         (text) => [
           ...collectComposerInlineTokens(text, { findMath: markdownMathRanges }),
           ...collectComposerModelMentions(text).filter((mention) =>
-            /\s/u.test(text[mention.end] ?? ""),
+            isComposerModelMentionTerminated(text, mention.end),
           ),
         ],
       );
